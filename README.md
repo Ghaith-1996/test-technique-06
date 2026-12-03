@@ -1,80 +1,80 @@
-# Test technique · Stage développement
+# Technical test · Development internship
 
-> **Durée visée : 2 h 30 à 3 h, 4 h maximum.** Langage et outils au choix.
+> **Target time: 2.5 to 3 hours, 4 hours max.** Use any language and tools you like.
 
-## Le contexte
+## Context
 
-Un studio créatif met plusieurs salles à la disposition de ses équipes : une salle de réunion, un studio photo, une grande salle pour les présentations… Aujourd'hui, les réservations se font dans un tableur partagé, et les doubles réservations sont fréquentes.
+A creative studio makes several rooms available to its teams: a meeting room, a photo studio, a large room for presentations… Today, bookings live in a shared spreadsheet, and double bookings happen all the time.
 
-Votre mission, en deux parties :
+Your mission has two parts:
 
-1. une petite **API** qui gère les réservations et empêche les conflits ;
-2. une **page web** toute simple pour s'en servir.
+1. a small **API** that manages bookings and prevents conflicts;
+2. a very simple **web page** to use it.
 
-## En bref
+## In short
 
-- **Langage et framework au choix.** Prenez ce que vous maîtrisez le mieux.
-- **Stockage :** en mémoire, c'est parfait. Une base de données (SQLite, PostgreSQL…) est un bonus.
-- L'API écoute sur le port **3000**, ou sur celui de la variable d'environnement `PORT`.
-- Les salles sont chargées au démarrage depuis [`rooms.json`](rooms.json). Pas besoin d'API pour créer ou modifier des salles.
-- **Commencez par l'API**, c'est la priorité. S'il vous manque quelque chose au bout de 4 h, remettez ce que vous avez et expliquez dans `SOLUTION.md` ce qui manque. Une solution partielle mais propre vaut mieux qu'une solution complète bâclée.
+- **Any language and framework.** Pick what you know best.
+- **Storage:** in memory is perfectly fine. A database (SQLite, PostgreSQL…) is a bonus.
+- The API listens on port **3000**, or on the port set by the `PORT` environment variable.
+- Rooms are loaded at startup from [`rooms.json`](rooms.json). No API is needed to create or edit rooms.
+- **Start with the API**: it's the priority. If something is still missing after 4 hours, hand in what you have and explain in `SOLUTION.md` what's missing. A partial but clean solution beats a complete but sloppy one.
 
-## Pour commencer
+## Getting started
 
-1. **Forkez ce dépôt** sur votre compte GitHub : bouton « Fork » en haut à droite de [github.com/OZEX-ca/test-technique-06](https://github.com/OZEX-ca/test-technique-06).
-2. **Clonez votre fork** et travaillez dedans : tout votre code va dans ce dépôt.
-3. **Faites des commits au fil de l'eau** et poussez-les sur votre fork.
-4. Quand vous avez terminé, **envoyez-nous le lien de votre fork** en répondant au courriel qui vous a transmis ce test. Pas besoin d'ouvrir de *pull request*.
+1. **Fork this repository** to your GitHub account, using the "Fork" button at the top right of [github.com/OZEX-ca/test-technique-06](https://github.com/OZEX-ca/test-technique-06).
+2. **Clone your fork** and work in it: all your code goes in this repository.
+3. **Commit as you go** and push to your fork.
+4. When you're done, **send us the link to your fork** by replying to the email that brought you this test. No need to open a pull request.
 
 ---
 
-## Partie 1 · L'API (environ 1 h 30)
+## Part 1 · The API (about 1.5 hours)
 
 ### Conventions
 
 | | |
 |---|---|
-| Format | JSON en entrée et en sortie |
-| Date-heure | `YYYY-MM-DDTHH:mm`, heure locale, sans fuseau horaire. Exemple : `2031-03-12T09:30` |
-| Date | `YYYY-MM-DD`. Exemple : `2031-03-12` |
-| Identifiants | format libre (chaîne ou nombre) |
+| Format | JSON in and out |
+| Date-time | `YYYY-MM-DDTHH:mm`, local time, no time zone. Example: `2031-03-12T09:30` |
+| Date | `YYYY-MM-DD`. Example: `2031-03-12` |
+| IDs | any format (string or number) |
 
-Astuce : dans une page web, `<input type="date">` et `<input type="time">` produisent exactement ces formats (`2031-03-12` et `09:30`).
+Tip: in a web page, `<input type="date">` and `<input type="time">` produce exactly these formats (`2031-03-12` and `09:30`).
 
-Toutes les erreurs ont la même forme :
+Every error has the same shape:
 
 ```json
 {
   "error": {
     "code": "CONFLICT",
-    "message": "Ce créneau est déjà réservé."
+    "message": "This time slot is already booked."
   }
 }
 ```
 
-| Statut | `code` | Quand |
+| Status | `code` | When |
 |---|---|---|
-| 400 | `VALIDATION_ERROR` | Données invalides |
-| 404 | `NOT_FOUND` | Salle ou réservation inexistante |
-| 409 | `CONFLICT` | Le créneau chevauche une réservation existante |
+| 400 | `VALIDATION_ERROR` | Invalid data |
+| 404 | `NOT_FOUND` | The room or booking doesn't exist |
+| 409 | `CONFLICT` | The time slot overlaps an existing booking |
 
-Le `message` est libre : il doit aider un humain à comprendre le problème. Votre page web l'affichera.
+The `message` is up to you: it should help a human understand the problem. Your web page will display it.
 
-### Les ressources
+### Resources
 
-**Salle** (fournie dans `rooms.json`)
+**Room** (provided in `rooms.json`)
 
 ```json
 { "id": "atelier", "name": "L'Atelier", "capacity": 8 }
 ```
 
-**Réservation**
+**Booking**
 
 ```json
 {
   "id": "b7c1e0d2",
   "roomId": "atelier",
-  "title": "Rétro du sprint 12",
+  "title": "Sprint 12 retro",
   "organizer": "Camille",
   "attendees": 5,
   "start": "2031-03-12T09:00",
@@ -82,89 +82,89 @@ Le `message` est libre : il doit aider un humain à comprendre le problème. Vot
 }
 ```
 
-### Les endpoints
+### Endpoints
 
-| Méthode | Route | Succès | Erreurs possibles |
+| Method | Route | Success | Possible errors |
 |---|---|---|---|
-| `GET` | `/rooms` | `200` : la liste des salles | |
-| `GET` | `/bookings?roomId=…&date=…` | `200` : la liste des réservations | |
-| `POST` | `/bookings` | `201` : la réservation créée, avec son `id` | 400, 404, 409 |
-| `DELETE` | `/bookings/:id` | `204` (corps vide) | 404 |
+| `GET` | `/rooms` | `200`: the list of rooms | |
+| `GET` | `/bookings?roomId=…&date=…` | `200`: the list of bookings | |
+| `POST` | `/bookings` | `201`: the created booking, with its `id` | 400, 404, 409 |
+| `DELETE` | `/bookings/:id` | `204` (empty body) | 404 |
 
-- **`GET /bookings`** : deux filtres optionnels et combinables, `roomId` (une salle) et `date` (les réservations qui commencent ce jour-là). Le résultat est **trié par heure de début**.
-- **`POST /bookings`** : le corps contient tous les champs de la réservation sauf `id`. La réponse renvoie la réservation complète, `id` compris.
-- **`DELETE /bookings/:id`** : annule la réservation. Elle disparaît des listes et son créneau redevient libre.
+- **`GET /bookings`**: two optional filters that can be combined, `roomId` (one room) and `date` (bookings that start on that day). Results are **sorted by start time**.
+- **`POST /bookings`**: the body contains every booking field except `id`. The response returns the full booking, including its `id`.
+- **`DELETE /bookings/:id`**: cancels the booking. It disappears from the lists and its time slot becomes free again.
 
-### Les règles
+### Rules
 
-Une réservation est refusée avec `400 VALIDATION_ERROR` si :
+A booking is rejected with `400 VALIDATION_ERROR` if:
 
-1. un champ manque : `roomId`, `title`, `organizer`, `attendees`, `start` et `end` sont obligatoires, et `title` et `organizer` ne peuvent pas être vides ;
-2. `attendees` n'est pas un nombre entier entre 1 et la capacité de la salle ;
-3. `start` ou `end` n'est pas au bon format, ou `end` n'est pas après `start` ;
-4. elle ne tient pas dans une même journée, entre 08:00 et 18:00.
+1. a field is missing: `roomId`, `title`, `organizer`, `attendees`, `start` and `end` are all required, and `title` and `organizer` can't be empty;
+2. `attendees` isn't a whole number between 1 and the room's capacity;
+3. `start` or `end` isn't in the right format, or `end` isn't after `start`;
+4. it doesn't fit within a single day, between 08:00 and 18:00.
 
-Si la salle n'existe pas : `404 NOT_FOUND`.
+If the room doesn't exist: `404 NOT_FOUND`.
 
-Et la règle la plus importante : **deux réservations d'une même salle ne peuvent pas se chevaucher** (`409 CONFLICT`). Une réservation qui finit à 10:00 et une autre qui commence à 10:00 ne se chevauchent pas.
+And the most important rule: **two bookings for the same room can't overlap** (`409 CONFLICT`). A booking that ends at 10:00 and another that starts at 10:00 don't overlap.
 
-### Les tests fournis
+### Provided tests
 
-Le dossier `acceptance/` contient des tests qui appellent votre API en HTTP. Ils fonctionnent quel que soit votre langage : il faut seulement Node.js 18 ou plus récent pour les lancer.
+The `acceptance/` folder contains tests that call your API over HTTP. They work whatever language you use: you only need Node.js 18 or later to run them.
 
 ```bash
-# votre API doit être démarrée
+# your API must be running
 node --test acceptance/public.test.mjs
 
-# si elle écoute sur une autre adresse
+# if it listens on another address
 BASE_URL=http://localhost:8080 node --test acceptance/public.test.mjs
 ```
 
-Ils utilisent des dates tirées au hasard dans le futur : vous pouvez les relancer sans redémarrer votre API.
+They use random dates in the future, so you can rerun them without restarting your API.
 
-⚠️ Ils ne couvrent **pas** toutes les règles. Pour l'évaluation, nous utiliserons une suite plus complète : écrivez aussi vos propres tests.
-
----
-
-## Partie 2 · L'interface (environ 1 h)
-
-Une seule page web qui permet de :
-
-1. **choisir une salle et une date** ;
-2. **voir les réservations** de cette salle ce jour-là, dans l'ordre, avec les heures, le titre et l'organisateur ;
-3. **créer une réservation** : titre, organisateur, nombre de participants, heure de début, heure de fin ;
-4. **annuler une réservation** ;
-5. **afficher clairement le résultat** : un message de confirmation quand ça marche, et le message d'erreur de l'API quand ça échoue (par exemple, un créneau déjà pris).
-
-La liste se met à jour après une création ou une annulation, sans recharger la page.
-
-- **Technologie :** du HTML, du CSS et du JavaScript simples suffisent, c'est même ce qu'on vous conseille. React, Vue, Svelte… sont acceptés si vous êtes à l'aise avec.
-- **Le plus simple :** faire servir la page par votre API (un fichier statique sur `/`). Si vous lancez l'interface à part, pensez à autoriser CORS sur l'API.
-- **Design :** pas attendu. Propre et lisible, c'est parfait.
-- Pas de tests automatisés attendus pour l'interface.
+⚠️ They do **not** cover every rule. We'll evaluate your work with a more complete suite, so write your own tests too.
 
 ---
 
-## Ce que vous nous remettez
+## Part 2 · The interface (about 1 hour)
 
-Le lien de **votre fork**, qui contient :
+A single web page that lets you:
 
-1. **le code** de l'API et de l'interface ;
-2. **vos tests** pour l'API ;
-3. un fichier **`SOLUTION.md`** à la racine, qui explique :
-   - comment lancer l'API, l'interface et vos tests ;
-   - vos choix et ce qui manque ;
-   - si vous avez utilisé des outils d'IA : lesquels, et pour quoi faire.
+1. **pick a room and a date**;
+2. **see that room's bookings** for that day, in order, with times, title and organizer;
+3. **create a booking**: title, organizer, number of attendees, start time, end time;
+4. **cancel a booking**;
+5. **show the outcome clearly**: a confirmation when it works, and the API's error message when it fails (for example, a slot that's already taken).
 
-Laissez ce README tel quel : c'est l'énoncé.
+The list updates after a booking is created or cancelled, without reloading the page.
 
-L'historique de vos commits nous aide à comprendre votre démarche : faites-en au fil de l'eau, avec des messages parlants. Un seul gros commit à la fin nous en dit beaucoup moins.
+- **Technology:** plain HTML, CSS and JavaScript are enough, and that's actually what we recommend. React, Vue, Svelte… are fine if you're comfortable with them.
+- **Simplest option:** have your API serve the page (a static file at `/`). If you run the interface separately, remember to allow CORS on the API.
+- **Design:** not expected. Clean and readable is perfect.
+- No automated tests are expected for the interface.
 
-## Bonus, s'il vous reste du temps
+---
 
-Rien de tout ça n'est attendu.
+## What to hand in
 
-- **Disponibilités** : `GET /rooms/:id/availability?date=YYYY-MM-DD` renvoie les plages libres de la salle entre 08:00 et 18:00, et l'interface les affiche. Par exemple, avec des réservations de 09:00 à 10:30 et de 13:00 à 14:00 :
+The link to **your fork**, containing:
+
+1. **the code** for the API and the interface;
+2. **your tests** for the API;
+3. a **`SOLUTION.md`** file at the root that explains:
+   - how to run the API, the interface and your tests;
+   - your choices, and what's missing;
+   - if you used AI tools: which ones, and what for.
+
+You can write `SOLUTION.md` in English or French. Leave this README as is: it's the brief.
+
+Your commit history helps us understand how you worked: commit as you go, with meaningful messages. One big commit at the end tells us much less.
+
+## Bonus, if you have time left
+
+None of this is expected.
+
+- **Availability**: `GET /rooms/:id/availability?date=YYYY-MM-DD` returns the room's free time slots between 08:00 and 18:00, and the interface shows them. For example, with bookings from 09:00 to 10:30 and from 13:00 to 14:00:
 
   ```json
   {
@@ -178,24 +178,26 @@ Rien de tout ça n'est attendu.
   }
   ```
 
-  Une journée complète renvoie `"free": []`. Si `date` manque : 400. Si la salle n'existe pas : 404.
-- **Base de données** avec un script de création du schéma.
-- **Interface soignée** : vue de la journée en frise horaire, vérification des champs avant l'envoi…
+  A fully booked day returns `"free": []`. If `date` is missing: 400. If the room doesn't exist: 404.
+- **A database**, with a script that creates the schema.
+- **A polished interface**: the day shown as a timeline, fields checked before sending…
 
-## Ce qu'on regarde
+## What we look at
 
-1. **L'API marche** : le contrat et les règles sont respectés.
-2. **L'interface est utilisable** : on peut réserver et annuler sans se poser de questions, et les erreurs sont claires.
-3. **Le code est clair** : on s'y retrouve facilement.
-4. **L'API est testée**, surtout les cas limites.
-5. **Votre démarche** se comprend : l'historique des commits et vos explications dans `SOLUTION.md`.
+1. **The API works**: the contract and the rules are respected.
+2. **The interface is usable**: you can book and cancel without a second thought, and errors are clear.
+3. **The code is clear**: it's easy to find your way around.
+4. **The API is tested**, especially the edge cases.
+5. **Your approach is easy to follow**: your commit history and your explanations in `SOLUTION.md`.
 
-## Les outils d'IA
+We'll evaluate your work from your repository. If we have questions, we'll ask you by email.
 
-Ils sont permis : c'est un outil de travail comme un autre. Mais le code que vous remettez doit être le vôtre. Après la remise, lors d'un court échange (environ 30 minutes), on vous demandera de nous présenter votre solution, d'expliquer vos choix et d'y faire une petite modification en direct.
+## AI tools
 
-## Une question ?
+They're allowed: they're a tool like any other. But the code you hand in must be yours, and you should be able to explain every part of it. Tell us in `SOLUTION.md` how you used them.
 
-Répondez simplement au courriel qui vous a transmis ce test. Si un point vous semble ambigu, vous pouvez aussi faire un choix raisonnable et l'expliquer dans `SOLUTION.md`.
+## Questions?
 
-Bon code !
+Just reply to the email that brought you this test. If something seems ambiguous, you can also make a reasonable choice and explain it in `SOLUTION.md`.
+
+Happy coding!
