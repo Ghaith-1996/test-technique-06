@@ -1,0 +1,6 @@
+[
+  { "id": "atelier", "name": "L'Atelier", "capacity": 8 },
+  { "id": "bocal", "name": "Le Bocal", "capacity": 4 },
+  { "id": "studio-photo", "name": "Studio photo", "capacity": 3 },
+  { "id": "agora", "name": "L'Agora", "capacity": 20 }
+]
