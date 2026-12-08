@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Réservations de salles</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <h1>Réservations de salles</h1>
+      </header>
+
+      <fieldset class="filters panel" id="filters" aria-label="Choix de la salle et de la date" disabled>
+        <label for="room">Salle
+          <select id="room" aria-describedby="capacity">
+            <option value="">Chargement des salles…</option>
+          </select>
+        </label>
+        <label for="date">Date
+          <input id="date" type="date" required>
+        </label>
+        <p id="capacity" class="hint"></p>
+      </fieldset>
+
+      <div class="workspace">
+        <section class="panel agenda" aria-labelledby="agenda-title">
+          <h2 id="agenda-title">Réservations du jour</h2>
+          <p id="agenda-state" class="agenda-state" role="status">Chargement du planning…</p>
+          <ol id="bookings" class="bookings"></ol>
+          <p id="cancel-feedback" class="feedback" role="status"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="form-title">
+          <h2 id="form-title">Nouvelle réservation</h2>
+          <form id="booking-form">
+            <fieldset id="booking-fields" disabled>
+              <label for="title">Titre
+                <input id="title" name="title" required>
+              </label>
+              <label for="organizer">Nom de l’organisateur
+                <input id="organizer" name="organizer" autocomplete="name" required>
+              </label>
+              <label for="attendees">Participants
+                <input id="attendees" name="attendees" type="number" min="1" step="1" value="1" required>
+              </label>
+              <div class="time-fields" aria-describedby="hours">
+                <label for="start">Début
+                  <input id="start" name="start" type="time" min="08:00" max="18:00" required>
+                </label>
+                <label for="end">Fin
+                  <input id="end" name="end" type="time" min="08:00" max="18:00" required>
+                </label>
+              </div>
+              <p class="hint" id="hours">Les salles sont ouvertes de 08:00 à 18:00.</p>
+              <button class="primary" type="submit">Réserver</button>
+            </fieldset>
+            <p id="create-feedback" class="feedback" role="status"></p>
+          </form>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
