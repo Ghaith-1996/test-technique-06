@@ -40,4 +40,4 @@ Les réservations sont conservées en mémoire dans un seul processus. Un redém
 
 ## Utilisation de l’IA
 
-OpenAI Codex a produit cette version de référence indépendante à partir de l’énoncé, en écrivant le code et les tests complémentaires, puis en vérifiant les parcours. Elle sert de point de comparaison pour la solution déjà réalisée par le candidat.
+OpenAI Codex a aider a produire cette version de référence indépendante à partir de l’énoncé.
